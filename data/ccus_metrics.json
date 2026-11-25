@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0",
-  "last_updated": "2026-10-31",
+  "last_updated": "2026-11-26",
   "source_tool": "CCUS Benchmark v1.4",
   "source_url": "https://github.com/cafeon90-oss/ccus_benchmark",
   "live_demo": "https://ccusbenchmark-rcuf9appppppppykmyeca8nwgk.streamlit.app/",
@@ -49,7 +49,7 @@
       },
 
       "economics": {
-        "CAPEX_USD_per_tCO2_yr": 950,
+        "CAPEX_USD_per_tCO2_yr": 285,
         "OPEX_solvent_USD_per_tCO2": 1.5,
         "OPEX_other_USD_per_tCO2": 12.0
       },
@@ -108,7 +108,7 @@
       },
 
       "economics": {
-        "CAPEX_USD_per_tCO2_yr": 920,
+        "CAPEX_USD_per_tCO2_yr": 275,
         "OPEX_solvent_USD_per_tCO2": 1.8,
         "OPEX_other_USD_per_tCO2": 12.0
       },
@@ -166,7 +166,7 @@
       },
 
       "economics": {
-        "CAPEX_USD_per_tCO2_yr": 880,
+        "CAPEX_USD_per_tCO2_yr": 260,
         "OPEX_solvent_USD_per_tCO2": 1.6,
         "OPEX_other_USD_per_tCO2": 11.5
       },
@@ -224,7 +224,7 @@
       },
 
       "economics": {
-        "CAPEX_USD_per_tCO2_yr": 1000,
+        "CAPEX_USD_per_tCO2_yr": 300,
         "OPEX_solvent_USD_per_tCO2": 1.7,
         "OPEX_other_USD_per_tCO2": 12.5
       },
@@ -282,7 +282,7 @@
       },
 
       "economics": {
-        "CAPEX_USD_per_tCO2_yr": 1050,
+        "CAPEX_USD_per_tCO2_yr": 315,
         "OPEX_solvent_USD_per_tCO2": 0.8,
         "OPEX_other_USD_per_tCO2": 11.0
       },
@@ -340,7 +340,7 @@
       },
 
       "economics": {
-        "CAPEX_USD_per_tCO2_yr": 1100,
+        "CAPEX_USD_per_tCO2_yr": 325,
         "OPEX_solvent_USD_per_tCO2": 1.8,
         "OPEX_other_USD_per_tCO2": 12.0
       },
@@ -398,7 +398,7 @@
       },
 
       "economics": {
-        "CAPEX_USD_per_tCO2_yr": 800,
+        "CAPEX_USD_per_tCO2_yr": 240,
         "OPEX_solvent_USD_per_tCO2": 3.3,
         "OPEX_other_USD_per_tCO2": 10.0
       },
@@ -465,7 +465,7 @@
       },
 
       "economics": {
-        "CAPEX_USD_per_tCO2_yr": 340,
+        "CAPEX_USD_per_tCO2_yr": 170,
         "OPEX_solvent_USD_per_tCO2": 0.5,
         "OPEX_other_USD_per_tCO2": 10.0
       },
@@ -489,7 +489,7 @@
         "DOE_PortArthur_EA_2011", "Edinburgh_VPSA_SMR", "GCCSI_2025_TechCosts"
       ],
 
-      "notes": "고압 shift 합성가스(H₂ SMR·ATR) 전용 — 상압 배가스에는 부적합. 증기 없이 전기(진공·재순환)만 사용: We_aux 0.70 GJe/t는 Edinburgh 연구 0.4~1.1 MJ/kg의 중간값, CO₂ 압축은 상압 기준. CAPEX 340은 H₂ SMR 업종(×0.90)·1 Mt/yr에서 Port Arthur 사업비(2011년 약 $4.31억 → 2018$ 약 $4.8억)가 재현되도록 역산한 1차 근사(연결 배관 등 포함 가능성). 흡착제 교체비·O&M은 1차 근사."
+      "notes": "고압 shift 합성가스(H₂ SMR·ATR) 전용 — 상압 배가스에는 부적합. 증기 없이 전기(진공·재순환)만 사용: We_aux 0.70 GJe/t는 Edinburgh 연구 0.4~1.1 MJ/kg의 중간값, CO₂ 압축은 상압 기준. CAPEX 170은 H₂ SMR 업종(×0.90)·1 Mt/yr에서 Port Arthur 사업비(2011년 약 $4.31억 → 2018$ 약 $4.8억, 첫 상용 플랜트)를 FOAK 배수 2.0으로 나눠 NOAK 기준으로 역산한 1차 근사(연결 배관 등 포함 가능성). 흡착제 교체비·O&M은 1차 근사."
     },
 
     "CaL": {
@@ -519,7 +519,7 @@
       },
 
       "economics": {
-        "CAPEX_USD_per_tCO2_yr": 850,
+        "CAPEX_USD_per_tCO2_yr": 255,
         "OPEX_solvent_USD_per_tCO2": 1.5,
         "OPEX_other_USD_per_tCO2": 14.0
       },

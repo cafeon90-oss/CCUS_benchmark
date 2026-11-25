@@ -3,6 +3,7 @@
 - 재생 열(증기) 비용이 LCOC에 들어가는지 (열 단가 0이면 LCOC가 낮아짐)
 - 보조금 지급 기간: 45Q 12년 → 25년으로 늘리면 NPV가 커짐
 - 손익계산서(EBITDA·감가상각·법인세)와 실측 검증 표가 나오는지
+- FOAK를 고르면 LCOC가 오르고, 실측 검증에서 아민 3곳이 ±30% 안인지
 - 지역 '한국'을 고르면 전기 단가 기본값이 바뀌는지, 선박 수출 T&S가 계산되는지
 
 실행 (CCUS_benchmark 폴더에서):
@@ -77,6 +78,18 @@ def test_pnl_and_validation_tables():
     assert len(val) == 4, len(val)
 
 
+def test_foak_and_validation_calibration():
+    at = _new_app()
+    noak = _lcoc(at)
+    at.selectbox(key="plant_maturity").select("FOAK").run()
+    assert not at.exception
+    assert _lcoc(at) > noak + 20, (noak, _lcoc(at))
+    # 실측 검증(FOAK 기준): 아민 발전·수소 3곳은 ±30% 안
+    val = _table(at, "모델 ÷ 실측")
+    amine = val[val["플랜트"] != "Norcem Brevik"]["모델 ÷ 실측"].astype(float)
+    assert amine.between(0.7, 1.3).all(), amine.tolist()
+
+
 def test_region_and_ship_export():
     at = _new_app()
     at.selectbox(key="region").select("KR").run()
@@ -95,7 +108,8 @@ if __name__ == "__main__":
         pass
     failed = 0
     for fn in (test_heat_cost_in_lcoc, test_subsidy_duration_changes_npv,
-               test_pnl_and_validation_tables, test_region_and_ship_export):
+               test_pnl_and_validation_tables, test_foak_and_validation_calibration,
+               test_region_and_ship_export):
         try:
             fn()
             print(f"PASS  {fn.__name__}", flush=True)

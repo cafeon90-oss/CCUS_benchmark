@@ -479,6 +479,9 @@ REF_CAPTURE_MT_YR = 3.7         # NETL B12B 기준 규모
 
 # CAPEX scaling (IEAGHG 2007, NETL QGESS — CCS 표준)
 CAPEX_SCALE_EXPONENT = 0.65     # CCS 플랜트 평균 (일반 화공 0.7보다 낮음)
+# 기준 CAPEX는 NOAK(여러 번 지은 뒤의 성숙 비용) — NETL Rev4a B12B.90의 포집 증분 TOC.
+# 첫 상용 플랜트(FOAK)는 이 배수를 곱함 — 실측 4곳(⑤ 근거 › 실측 검증)에 맞춘 값
+FOAK_MULT = 2.0
 
 # SRD scaling (IEAGHG 2013/04 Solvent R&D Priorities)
 # 큰 플랜트일수록 실운영 조건의 SRD ↑ (열손실, 열통합 한계, integration penalty)
@@ -835,12 +838,19 @@ COMMERCIAL_PLANTS = [
 REFS = {
     "NETL_Rev4a": {
         "cat": "report",
-        "cite": "DOE/NETL (2019). Cost and Performance Baseline for Fossil Energy Plants, "
-                "Vol. 1: Bituminous Coal & Natural Gas to Electricity, Rev. 4a. "
-                "DOE/NETL-2015/1723. Cases B11A/B11B (NGCC), B12A/B12B (Subcritical PC + MEA), "
-                "B12C (Subcritical PC + Chilled Ammonia).",
-        "url": "https://netl.doe.gov/projects/files/CostAndPerformanceBaselineForFossilEnergyPlantsVolume1BituminousCoalAndNaturalGasToElectricity.pdf",
-        "used_for": "보조전력 분해, COE/COC, MEA baseline",
+        "cite": "DOE/NETL (2022). Cost and Performance Baseline for Fossil Energy Plants, "
+                "Vol. 1: Bituminous Coal & Natural Gas to Electricity, Rev. 4a (OSTI 1893822). "
+                "Case B12A/B12B.90 (SC PC 650 MWnet, Shell Cansolv, Dec 2018$): TOC $1,683M → $2,752M "
+                "(Exhibit 4-75·4-90), 포집 증분 $1,070M, CO₂ 포집 157,906 kgC/h × 85% CF = 4.31 Mt/yr (Exhibit 4-83).",
+        "url": "https://www.osti.gov/biblio/1893822",
+        "used_for": "보조전력 분해, COE/COC, MEA baseline, 기준 CAPEX(NOAK) = 포집 증분 TOC ÷ 포집량",
+    },
+    "NETL_QGESS_FOAK": {
+        "cat": "report",
+        "cite": "DOE/NETL (2012). Quality Guidelines for Energy System Studies: Technology Learning Curve "
+                "(FOAK to NOAK). DOE/NETL-341/042211. NETL 기준 비용은 NOAK, FOAK는 공정 계수·학습률로 별도 산정.",
+        "url": "https://webarchive.library.unt.edu/web/20130215181625/http://www.netl.doe.gov/energy-analyses/quality_guidelines.html",
+        "used_for": "기준 CAPEX = NOAK, 첫 상용 플랜트는 FOAK 배수 적용",
     },
     "NETL_QGESS": {
         "cat": "report",
@@ -1324,7 +1334,7 @@ REFS = {
                 "Cement retrofit CAPEX $1,500~2,500/(t/yr), low-CO₂ flue gas (12~20%), "
                 "small unit scale.",
         "url": "https://ieaghg.org/publications/technical-reports",
-        "used_for": "Retrofit 산업 (시멘트) multiplier 1.65× 근거",
+        "used_for": "Retrofit 산업 (시멘트) CAPEX 범위 참고",
     },
     "Norcem_Brevik_2024": {
         "cat": "report",
@@ -1505,7 +1515,9 @@ FORMULA_REFS = {
     "Retrofit 발전소 multiplier 1.00× (baseline)":                                      ["IEAGHG_2011_Retrofit", "GCCSI_Boundary_Petra"],
     "Greenfield 발전소 multiplier 0.75× (통합 설계 최적화)":                              ["IEAGHG_2011_Retrofit", "NETL_2022_Baseline", "CMU_CAEM_Retrofit"],
     "Greenfield 산업 multiplier 1.10× (blue H₂, LNG)":                                   ["Northern_Lights_2024", "CMU_CAEM_Retrofit"],
-    "Retrofit 산업 multiplier 1.65× (시멘트·철강)":                                       ["IEAGHG_2013_Cement", "Norcem_Brevik_2024", "POSCO_Steel_CCS"],
+    "Retrofit 산업 multiplier 1.20× (시멘트·철강, 공정 통합분만)":                         ["IEAGHG_2013_Cement", "Norcem_Brevik_2024", "POSCO_Steel_CCS"],
+    "기준 CAPEX (NOAK) = NETL B12B.90 − B12A TOC ÷ 연 포집량 4.31 Mt → 3.7 Mt 환산 $262":   ["NETL_Rev4a"],
+    "FOAK 배수 ×2.0 (첫 상용 플랜트, 실측 4곳 보정)":                                       ["NETL_QGESS_FOAK", "GCCSI_Boundary_Petra"],
     "Brownfield multiplier 0.90× (부지 재활용)":                                          ["NETL_QGESS_Retrofit"],
     "포집율 효과: SRD ±18%/decade (90% 기준, 99% → +18%)":                                 ["IEAGHG_2019_99pct"],
     "포집율 효과: CAPEX ±10%/decade (column 크기, lean loading 한계)":                      ["IEAGHG_2019_99pct", "NETL_2022_Baseline"],
@@ -1847,8 +1859,8 @@ PROJECT_SCENARIOS = {
     },
     "retrofit_industrial": {
         "label": "🔩 Retrofit 산업 (시멘트·철강)",
-        "multiplier": 1.65,
-        "scope": "저농도/불순물 flue gas, 소규모 + 공정 통합 어려움",
+        "multiplier": 1.20,
+        "scope": "기존 공정과의 통합·덕트·부지 제약 (불순물 전처리는 업종 계수, 소규모는 규모 지수에서 따로 반영)",
         "examples": "Norcem Brevik, POSCO 철강, 시멘트 retrofit",
         "color": "#E57373",
     },
@@ -2531,7 +2543,7 @@ with st.sidebar:
         f"padding:8px 10px; border-radius:4px; margin:4px 0;'>"
         f"<b style='color:{project['color']};'>CAPEX 배수: ×{project['multiplier']:.2f}</b>"
         f"<span style='color:#8b95a7; font-size:0.78rem;'> "
-        f"(예: MEA $950 × {project['multiplier']:.2f} = ${950*project['multiplier']:,.0f}/(t/yr))</span><br>"
+        f"(예: MEA ${LIT['MEA_baseline']['CAPEX_per_t']:,.0f} × {project['multiplier']:.2f} = ${LIT['MEA_baseline']['CAPEX_per_t']*project['multiplier']:,.0f}/(t/yr))</span><br>"
         f"<span style='font-size:0.75rem; color:#B0BEC5;'><b>적용 범위</b>: {project['scope']}</span><br>"
         f"<span style='font-size:0.72rem; color:#8b95a7;'><b>실제 사례</b>: {project['examples']}</span>"
         f"</div>",
@@ -2970,6 +2982,13 @@ with st.sidebar:
             key=f"loc_factor_{region_key}",
             help="LIT CAPEX는 미국 걸프 연안 기준. 지역 인건비·자재·생산성 차이를 곱함",
         )
+        plant_maturity = st.selectbox(
+            "🏭 플랜트 성숙도", ["NOAK", "FOAK"], key="plant_maturity",
+            format_func=lambda x: {"NOAK": "NOAK — 성숙 단계 (NETL 기준)",
+                                   "FOAK": f"FOAK — 첫 상용 플랜트 (CAPEX ×{FOAK_MULT:g})"}[x],
+            help="기준 CAPEX는 같은 설비를 여러 번 지은 뒤의 비용(NOAK, NETL 기준). 국내 첫 포집 설비처럼 처음 짓는 경우는 FOAK — 배수는 실측 4곳(⑤ 근거 › 실측 검증)에 맞춘 값",
+        )
+        foak_mult = FOAK_MULT if plant_maturity == "FOAK" else 1.0
         tax_rate = st.number_input(
             "🧾 법인세율 [%]", min_value=0.0, max_value=50.0,
             value=float(region["tax_rate"] * 100), step=0.5, format="%.1f",
@@ -3364,9 +3383,9 @@ def evaluate_tech(k: str, p: dict) -> dict:
 
     # 재생 열(증기) 비용 = SRD × 열 단가 (VPSA처럼 SRD가 0이면 0)
     heat_cost = we["SRD_scaled"] * p["heat_price"]
-    # CAPEX = LIT × CPI × 업종 × 지역 건설비 계수 (× 민감도 배수)
+    # CAPEX = LIT(NOAK) × CPI × 업종 × 지역 건설비 계수 × FOAK 배수 (× 민감도 배수)
     capex_adjusted = (t["CAPEX_per_t"] * p["cpi_factor"] * sector["capex_mult"]
-                      * p["location_factor"] * capex_scale)
+                      * p["location_factor"] * p.get("foak_mult", 1.0) * capex_scale)
     # 비용 자료가 있는 최대 규모(기본 NETL 3.7 Mt, VPSA는 Port Arthur 1 Mt)를 넘으면 그 크기 계열을 나란히
     max_train = t.get("max_train_mt_yr") or REF_CAPTURE_MT_YR
     cost = calc_COCA(
@@ -3529,6 +3548,7 @@ BASE_P = {
     "include_embodied": include_embodied,
     "heat_price": heat_price,
     "location_factor": location_factor,
+    "foak_mult": foak_mult,
     "tax_rate": tax_rate,
     "construction_yr": construction_yr,
     "ramp_first": ramp_first,
@@ -3602,7 +3622,7 @@ CO₂ 포집·CCUS 기술의 **기술 성능·경제성·Lifecycle CO₂·정책
 - Retrofit 발전소 (×1.0, default) — Boundary Dam, Petra Nova
 - Greenfield 발전소 (×0.75) — 통합 설계
 - Greenfield 산업 (×1.10) — Northern Lights, blue H₂
-- Retrofit 산업 (×1.65) — Norcem Brevik, POSCO 시멘트·철강
+- Retrofit 산업 (×1.20) — Norcem Brevik, POSCO 시멘트·철강 (공정 통합분만 — 불순물·소규모는 업종·규모 계수에서)
 - Brownfield (×0.90) — 부지 재활용
 
 ### 인센티브 (3-tier stacking)
@@ -5399,7 +5419,8 @@ with sub_custom:
             we_chill = st.number_input("We_chill [GJe/tCO₂]", 0.0, 0.5, 0.0, 0.01)
             we_aux = st.number_input("We_aux [GJe/tCO₂]", 0.0, 0.3, 0.05, 0.01)
         with c3:
-            capex = st.number_input("CAPEX [USD/(t/yr)]", 500, 3000, 1100, 50, format="%d")
+            capex = st.number_input("CAPEX [USD/(t/yr)]", 50, 3000, 300, 10, format="%d",
+                                    help="NOAK 기준 (MEA 285 · DC-103 260). FOAK는 사이드바 플랜트 성숙도에서")
             opex_sol = st.number_input("OPEX 용매 [USD/tCO₂]", 0.0, 5.0, 1.5, 0.1)
             opex_oth = st.number_input("OPEX 기타 [USD/tCO₂]", 5.0, 25.0, 12.0, 0.5)
             loss = st.number_input("손실 [kg/tCO₂]", 0.0, 50.0, 1.0, 0.1)
@@ -6135,26 +6156,26 @@ floor 0.3 (부분 압축 시에도 최소 손실)
 - (3.40 × 500 + 0.476 × 2,500) / 0.90 = (1,700 + 1,190) / 0.90 = **3,211 MJ/t**
 
 **Step 4**: LCOC (2018 USD 기준 — 앱 기본값은 CPI로 2026 USD 환산, 미국 지역)
-- CAPEX/t scaled: 950 × (3.7/1)^0.35 = 950 × 1.55 = **1,470 USD/(t/yr)** (3.7 Mt 이하라 1계열)
-- 연환산 CAPEX = 1,470 × 0.0937 = **137.7 USD/t**
+- CAPEX/t scaled: 285 (NOAK) × (3.7/1)^0.35 = 285 × 1.58 = **451 USD/(t/yr)** (3.7 Mt 이하라 1계열)
+- 연환산 CAPEX = 451 × 0.0937 = **42.2 USD/t** (FOAK면 ×2 → 84.5)
 - 전력비 = 0.476 × 277.78/1000 × 90 = **11.9 USD/t**
 - 재생 열(증기)비 = SRD 3.40 × $5.8/GJ (가스 $4.5 ÷ 0.85 + O&M 0.5) = **19.7 USD/t**
 - OPEX_solvent = 1.5, OPEX_other = 12.0
-- **LCOC = 137.7 + 1.5 + 12.0 + 11.9 + 19.7 = 182.8 USD/t**
+- **LCOC = 42.2 + 1.5 + 12.0 + 11.9 + 19.7 = 87.3 USD/t**
 
 **Step 5**: 매출/Net LCOC (45Q-CCS $85/t, 12년 지급)
 - stored_t = 1.0 × 1.0 × 0.92 = 0.92 Mt
 - subsidy = 0.92e6 × 85 = $78.2M/yr (운영 1~12년차)
 - 균등화: 12년 연금계수 7.536 ÷ 25년 10.675 = 0.706 → **$55.2/t**
-- **Net LCOC = 182.8 − 55.2 = $127.6/t**
+- **Net LCOC = 87.3 − 55.2 = $32.1/t**
 
 **Step 6**: 연간 손익 (균등화, 세전)
-- 연 비용 = 182.8 × 1.0e6 = $182.8M/yr
+- 연 비용 = 87.3 × 1.0e6 = $87.3M/yr
 - 연 매출 = $55.2M/yr (균등화 보조금)
-- **연 손익 = +$55.2M − $182.8M = −$127.6M/yr** (적자)
+- **연 손익 = +$55.2M − $87.3M = −$32.1M/yr** (적자)
 - NPV·IRR은 연도별 현금흐름(건설 3년·첫해 가동률 80%·법인세·IFRS 감가상각)으로 따로 계산 → §19
 
-→ MEA를 1 Mt 작은 플랜트로 짓고 45Q-CCS만 받으면 적자. 더 큰 플랜트(scale ↑) 또는 더 강한 인센티브 필요.
+→ MEA를 1 Mt 작은 플랜트로 짓고 45Q-CCS만 받으면 NOAK 기준으로도 적자. 더 큰 플랜트(scale ↑)·더 강한 인센티브·싼 열원이 필요.
         """)
 
     # ── 10. LCA / Net CO₂ ──
@@ -6370,7 +6391,7 @@ $$\text{추가 인센티브 (격리/출하량 기준)} = \frac{\max(0, \text{Net
             "TRL": 9,
             "performance": { "SRD_GJ_per_tCO2": 3.60, ... },
             "energy_components_GJe_per_tCO2": { ... },
-            "economics": { "CAPEX_USD_per_tCO2_yr": 950, ... },
+            "economics": { "CAPEX_USD_per_tCO2_yr": 285, ... },
             "operations": { "capacity_range_mt_yr": [0.1, 10.0], ... },
             "lca": { "solvent_emission_factor_kgCO2_per_kg": 1.4 },
             "references": ["NETL_Rev4a", "..."]
@@ -6509,7 +6530,9 @@ $$	ext{CAPEX/t} = 	ext{CAPEX/t}(	ext{계열당 규모}) 	imes n^{-0.1}$$
 **실측 검증** (⑤ 근거 › ✅ 실측 검증 탭)
 - 포집 플랜트 4곳(Boundary Dam 3, Petra Nova, Quest, Norcem Brevik)의 공개 CAPEX를, 같은 기술·업종·프로젝트 유형·규모·운영 연도(CPI)·지역 계수로 모델이 다시 계산한 값과 비교
 - 가스 처리 내재 분리(Sleipner·Gorgon·Century), 수송 전용(Northern Lights), 데모(Tomakomai), 압축만(ADM)은 범위가 달라 제외
-- 2026-10 결과: 아민 발전·수소 3곳은 모델이 실측의 약 1.4~1.7배, 시멘트 Brevik(0.4 Mt)은 약 5.7배 → **소규모·산업 retrofit에서 CAPEX가 과대평가됨** (규모 지수 0.65를 작은 규모까지 외삽 + retrofit 산업 1.65 × 시멘트 1.20 중복 가능성). 보정은 다음 과제
+- 2026-10 첫 검증: 모델이 아민 3곳은 실측의 1.4~1.7배, Brevik은 5.7배. 원인은 기준 CAPEX가 NETL B12B **발전소 전체 TASC ÷ 3.7 Mt**(≈ $859)로 잡혀 있던 것, 그리고 retrofit 산업 1.65가 업종(불순물)·규모(소규모) 계수와 겹친 것
+- 2026-11 보정: ① 기준 CAPEX = NETL Rev4a B12B.90 − B12A **TOC 증분 $1,070M ÷ 4.31 Mt = $248/(t/yr)** → 3.7 Mt 기준 환산 $262 (NOAK, Dec 2018$). TASC 대신 TOC — 건설 기간 이자는 현금흐름 모델의 건설 기간에서 반영. 다른 기술은 기존 상대 비율 유지(× 0.30), VPSA는 Port Arthur 실측 역산값을 FOAK 배수로 나눔. ② retrofit 산업 1.65 → 1.20 (공정 통합분만). ③ FOAK 배수 ×2.0 (사이드바 플랜트 성숙도, 기본 NOAK)
+- 보정 후 (FOAK 기준): Boundary Dam 0.97 · Petra Nova 1.02 · Quest 0.84 (실측에 파이프라인·저장 포함) · **Brevik 2.50** — 시멘트 소규모 retrofit은 여전히 높게 나옴. 남은 후보: 0.4 Mt까지 규모 지수 외삽, 모듈형 설계(Aker Just Catch), 공개 사업비 범위 차이. 표본이 4곳이라 더 맞추지 않음
 
 **Monte Carlo 분포** (③ 사업성 › 민감도·불확실성)
 - CAPEX 배수 = 견적 정확도(AACE 18R-97, 모든 기술 공통) × 기술 성숙도(기술별)
@@ -6544,7 +6567,8 @@ VALIDATION_PLANTS = [
 with sub_valid:
     st.markdown("### ✅ 실측 검증 — 모델 CAPEX vs 실제 플랜트")
     st.caption(
-        "각 플랜트와 같은 기술·업종·프로젝트 유형·규모·운영 연도(CPI)·지역 계수로 모델 CAPEX를 다시 계산. "
+        f"각 플랜트와 같은 기술·업종·프로젝트 유형·규모·운영 연도(CPI)·지역 계수로 모델 CAPEX를 다시 계산 "
+        f"(모두 첫 상용 플랜트라 FOAK ×{FOAK_MULT:g}). "
         "포집률 90%, 다른 입력은 사이드바와 무관. 공개 사업비는 범위(포함 설비)가 제각각이라 "
         "±30% 안이면 1차 근사로 맞는 수준."
     )
@@ -6561,7 +6585,7 @@ with sub_valid:
             **BASE_P, "capture_t_yr": _cap * 1e6, "capture_eff": 0.90,
             "sector": SOURCE_SECTORS[_sec], "project_multiplier": PROJECT_SCENARIOS[_proj]["multiplier"],
             "cpi_factor": US_CPI[_yr] / US_CPI[LIT_BASE_YEAR],
-            "location_factor": REGIONS[_reg]["location_factor"],
+            "location_factor": REGIONS[_reg]["location_factor"], "foak_mult": FOAK_MULT,
             "facility_mode": "CCS", "ccs_share": 1.0, "ccu_share": 0.0,
             "capex_scale": 1.0, "opex_scale": 1.0, "srd_scale": 1.0,
         })

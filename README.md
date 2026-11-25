@@ -113,7 +113,9 @@ Net LCOC          = LCOC − 균등화 매출/t (보조금 지급 기간 반영)
 Net CO₂ 톤당 비용  = LCOC ÷ (포집 1 t당 실제 감축량, LCA 차감 후)
 
 CAPEX 적용 순서:
-  LIT base × CPI × 업종 × 지역 건설비 계수 × project type × 포집율 × 규모(0.65, 계열당) × CCU adder
+  LIT base(NOAK) × CPI × 업종 × 지역 건설비 계수 × FOAK 배수 × project type × 포집율 × 규모(0.65, 계열당) × CCU adder
+  LIT base = NETL Rev4a B12B.90 포집 증분 TOC ÷ 연 포집량 (DC-103 $260/(t/yr), 3.7 Mt·Dec 2018$)
+  FOAK 배수 = 2.0 (첫 상용 플랜트, 실측 4곳 보정) · 기본은 NOAK
 
 Carnot η = (T_regen − T_cool) / T_regen × 0.55  (second-law factor, Bejan/Kotas)
 CRF      = i(1+i)ⁿ / [(1+i)ⁿ − 1]                (NETL QGESS)
@@ -166,7 +168,7 @@ ccus_benchmark repo (master)
 
 - 본 툴의 수치는 공개 보고서 기반 *representative values*. 실제 프로젝트는 EPC 견적·실증 데이터로 보정 필요.
 - Tier C(†) 데이터는 상용 스케일에서 ±25% 이상 변동 가능.
-- 실측 검증상 모델 CAPEX는 실제 아민 플랜트의 약 1.4~1.7배, 소규모 시멘트 retrofit은 수 배 높게 나옴 — 소규모·산업 retrofit 결과는 특히 보수적으로 해석.
+- 실측 검증(FOAK 기준): 아민 발전·수소 3곳은 모델 ÷ 실측 0.84~1.02, 소규모 시멘트 retrofit(Brevik 0.4 Mt)은 2.5배 — 소규모·산업 retrofit 결과는 보수적으로 해석.
 - 정책/시장 단가는 변동성 高. 의사결정 시 최신 데이터로 갱신 필수.
 
 ---
