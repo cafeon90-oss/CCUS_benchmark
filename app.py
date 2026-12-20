@@ -1883,7 +1883,7 @@ CARBON_MARKETS = {
     "45Q-EOR":    {"label": "🇺🇸 US 45Q — CCU/EOR",        "type": "subsidy",  "price_usd_t": 85.0,  "native": "$85/t (12yr, OBBBA 2025)",        "region": "US", "years": 12},
     "NL-SDE":     {"label": "🇳🇱 NL SDE++ (네덜란드)",      "type": "subsidy",  "price_usd_t": 120.0, "native": "€110/t (15yr)",       "region": "EU", "years": 15},
     "UK-CfD":     {"label": "🇬🇧 UK CCUS CfD",              "type": "subsidy",  "price_usd_t": 180.0, "native": "£150/t (ICC 10yr + 연장 최대 5yr)", "region": "UK", "years": 15},
-    "K-CCUS-est": {"label": "🇰🇷 Korea CCUS (가정 — 톤당 지원 제도 없음)", "type": "subsidy",  "price_usd_t": 22.0,  "native": "30,000 KRW/t 가정 · CCUS법(2025-02 시행)은 톤당 지원 없이 설비·융자 지원만", "region": "KR", "years": 10},
+    "K-CCUS-est": {"label": "🇰🇷 Korea CCUS (가정 — 톤당 지원 제도 없음)", "type": "subsidy",  "price_usd_t": 22.0,  "native": "30,000 KRW/t 가정 · CCUS법(2025-02 시행)은 톤당 지원 없이 설비·융자 지원만 · 배출권 외부사업 방법론(2026-12)은 광물탄산화·석회석 대체·바이오차·갯벌만 — 아민 포집·지중저장은 미등록", "region": "KR", "years": 10},
     "Custom":     {"label": "✏️ Custom 입력",                "type": "credit",   "price_usd_t": 0.0,   "native": "—",                   "region": "ANY"},
 }
 
@@ -6082,7 +6082,7 @@ $$\text{{CRF}} = \frac{{i(1+i)^n}}{{(1+i)^n - 1}}$$
 | US 45Q-DAC | $180/t | 12yr, 저장·활용 동일 (OBBBA 이후) | IRA 2022 · OBBBA 2025 |
 | NL SDE++ | $120/t (€110) | CCS **15년** | RVO · IEA 정책 DB |
 | UK CCUS CfD | $180/t (£150) | ICC 10년 + 최대 5년 연장 → **15년** | DESNZ 2022 |
-| K-CCUS (가정) | $22/t (30,000 KRW) | **톤당 지원 제도 없음** — CCUS법(2025-02)은 설비·융자 지원만. 10년 가정 | 산업부 |
+| K-CCUS (가정) | $22/t (30,000 KRW) | **톤당 지원 제도 없음** — CCUS법(2025-02)은 설비·융자 지원만. 배출권 외부사업으로 인정되는 CCUS·CDR 방법론(2026-12-01 등록)은 광물탄산화·석회석 대체·바이오차·갯벌 식생뿐이고 아민 포집·지중저장은 없음(제강슬래그 저장·DAC는 추가 예정). 10년 가정 | 산업부·기후에너지환경부 |
 
 보조금은 지급 기간이 끝나면 매출에서 빠짐 → LCOC와 같은 기준으로 **균등화**해 Net LCOC에 반영
 (예: 45Q $85 × 격리 92% = $78/t, 12년 ÷ 25년 균등화 → 약 $55/t)
